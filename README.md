@@ -34,3 +34,5 @@ No auth yet — local/Tee use, do not expose publicly without a gate.
 ## Audit
 
 Nebula governed build: every ACI and ACR in `docs/nebula/`, indexed.
+
+Current build: **Version 1.1** (auto-detect multi-artifact, deterministic).
