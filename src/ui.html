@@ -47,11 +47,10 @@ async function history(){ const items=await (await fetch(API+'/history')).json()
   d.onclick=()=>{current=it;show()}; el.appendChild(d); }); }
 document.getElementById('go').onclick=async()=>{
  out.textContent='Working...';
- const resp=await fetch(API+'/queue',{method:'POST',headers:{'Content-Type':'application/json'},
+ const resp=await fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({yaml:document.getElementById('yaml').value})});
  current=await resp.json(); show(); history();
- if(current.id&&current.status==='pending'){ poll(current.id); } };
-async function poll(id){ for(let i=0;i<60;i++){ await new Promise(r=>setTimeout(r,5000));
+};
   const rec=await (await fetch(API+'/record/'+id)).json();
   if(rec.status==='done'){ current=rec; show(); history(); return; } } }
 history();
