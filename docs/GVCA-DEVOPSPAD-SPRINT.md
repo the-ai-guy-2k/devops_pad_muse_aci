@@ -11,7 +11,7 @@ interpretation later, never required for core truth.
 
 ## Versions
 - Version 1.0 LIVE: GitHub Actions workflow parser + explanations + service/UI/watcher, public no-auth accepted, direct-deploy workaround exception.
-- Version 1.1 THIS SPRINT (Tee-named): auto-detect + deterministic parsers: Kubernetes, Docker Compose, GitHub Actions, Dockerfile, DevSecOps scanner config, Terraform, CloudFormation. Confidence + ambiguity honest, unknown = say unknown.
+- Version 1.1 SPRINT (Tee-named), current Version 1.1.1: auto-detect + deterministic parsers: Kubernetes, Docker Compose, GitHub Actions, Dockerfile, DevSecOps scanner config, Terraform, CloudFormation. Confidence + ambiguity honest, unknown = say unknown.
 - Future version LATER: AI interpretation layer on deterministic facts (watcher/Tim loop automated), follow-up questions.
 - Future version LATER: auth/PIN, SaaS/Docker packaging, retention controls.
 - PIPELINE: CI/CD GitHub Actions rule stands; Actions queued/secrets set, completion parked until runner passes; direct deploy only Tee-authorized workaround.
@@ -25,3 +25,9 @@ ACI-018 tests/fixtures all types, deploy, verify live, audit/Kobe/TimBA review p
 Deterministic first, secret names only never values, evidence before
 done, honest PARTIAL, one ACI at a time, every ACI/ACR indexed,
 Kobe/TimBA review from repo audit.
+
+## Version 1.1.1 bugfix (TimBA multi-type testing, Tee-authorized)
+- Kubernetes multi-document manifests via safe_load_all, every doc explained.
+- Dockerfile instructions case-insensitive (lowercase from/workdir/user).
+- DevSecOps structural scanner evidence only; comment/substring mentions no longer signal.
+- Preserve functionality/auth posture; regression tests added; AI layer still later.

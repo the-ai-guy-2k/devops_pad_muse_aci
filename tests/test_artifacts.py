@@ -49,3 +49,33 @@ def test_unknown_honest():
     r = explain((FIX / "unknown.txt").read_text(encoding="utf-8"))
     assert r["ok"] is False
     assert "unknown" in r["engineering"]
+
+
+def test_k8s_multi_doc():
+    text = (FIX / "k8s.yml").read_text(encoding="utf-8") + """---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-svc
+spec:
+  ports: [{port: 80}]
+"""
+    assert detect(text)["type"] == "kubernetes"
+    r = explain(text)
+    assert any("Service/web-svc" in i for i in r["items"])
+    assert any("Deployment/web" in i for i in r["items"])
+
+
+def test_dockerfile_lowercase():
+    text = "from python:3.12-slim\nworkdir /app\nexpose 8791\nuser app\ncmd [\"python\"]\n"
+    assert detect(text)["type"] == "dockerfile"
+    r = explain(text)
+    assert any(i.lower().startswith("from") for i in r["items"])
+    assert not any("root" in w for w in r["warnings"])
+
+
+def test_devsecops_comment_not_structural():
+    text = "# gitleaks should run here someday\nname: plain\nvalue: 1\n"
+    assert detect(text)["type"] == "unknown"
+    structural = "gitleaks:\n  fail: true\n"
+    assert detect(structural)["type"] == "devsecops"

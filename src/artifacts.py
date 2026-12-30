@@ -23,6 +23,13 @@ def _yaml(text):
         return {}
 
 
+def _yaml_all(text):
+    try:
+        return [d for d in yaml.safe_load_all(text) if isinstance(d, dict)]
+    except yaml.YAMLError:
+        return []
+
+
 def facts_for(text):
     det = detect(text)
     kind = det["type"]
@@ -38,15 +45,18 @@ def facts_for(text):
         return facts
     doc = _yaml(text)
     if kind == "kubernetes":
-        meta = doc.get("metadata") or {}
-        facts["name"] = meta.get("name")
-        spec = doc.get("spec") or {}
-        facts["items"] = [f"kind={doc.get('kind')}", f"apiVersion={doc.get('apiVersion')}",
-                          f"replicas={spec.get('replicas')}"]
-        containers = (((spec.get("template") or {}).get("spec") or {}).get("containers")
-                      or spec.get("containers") or [])
-        facts["items"] += [f"container {c.get('name')} image={c.get('image')}"
-                           for c in containers if isinstance(c, dict)]
+        for kdoc in _yaml_all(text):
+            meta = kdoc.get("metadata") or {}
+            if not facts["name"]:
+                facts["name"] = meta.get("name")
+            spec = kdoc.get("spec") or {}
+            facts["items"].append(
+                f"{kdoc.get('kind')}/{meta.get('name')} apiVersion={kdoc.get('apiVersion')} "
+                f"replicas={spec.get('replicas')}")
+            containers = (((spec.get("template") or {}).get("spec") or {}).get("containers")
+                          or spec.get("containers") or [])
+            facts["items"] += [f"container {c.get('name')} image={c.get('image')}"
+                               for c in containers if isinstance(c, dict)]
     elif kind == "docker-compose":
         for name, svc in (doc.get("services") or {}).items():
             svc = svc or {}
@@ -55,9 +65,9 @@ def facts_for(text):
                 f"depends_on={svc.get('depends_on')}")
     elif kind == "dockerfile":
         for line in text.splitlines():
-            if re.match(r"(FROM|EXPOSE|CMD|ENTRYPOINT|WORKDIR|USER)\b", line.strip()):
+            if re.match(r"(FROM|EXPOSE|CMD|ENTRYPOINT|WORKDIR|USER)\b", line.strip(), re.I):
                 facts["items"].append(_redact(line.strip()))
-        if not any(i.startswith("USER") for i in facts["items"]):
+        if not any(i.upper().startswith("USER") for i in facts["items"]):
             facts["warnings"].append("no USER instruction (runs as root by default)")
     elif kind == "terraform":
         facts["items"] = [f'resource {a} "{b}"' for a, b in

@@ -14,16 +14,22 @@ TYPES = ("github-actions", "kubernetes", "docker-compose", "dockerfile",
 def detect(text):
     signals = {t: [] for t in TYPES}
     stripped = text.strip()
-    if re.search(r"(?m)^FROM\s+\S+", text):
+    if re.search(r"(?im)^from\s+\S+", text):
         signals["dockerfile"].append("FROM instruction")
     if re.search(r"(?m)^\s*resource\s+\"[^\"]+\"\s+\"[^\"]+\"\s*\{", text):
         signals["terraform"].append("resource block")
     if re.search(r"(?m)^\s*(provider|terraform|variable|output|module)\s+\"?[^\"]*\"?\s*\{", text):
         signals["terraform"].append("terraform/provider/variable block")
+    docs = []
     try:
-        doc = yaml.safe_load(text)
+        docs = [d for d in yaml.safe_load_all(text) if isinstance(d, dict)]
     except yaml.YAMLError:
-        doc = None
+        docs = []
+    doc = docs[0] if docs else None
+    k8s_docs = [d for d in docs if "apiVersion" in d and "kind" in d]
+    if k8s_docs:
+        signals["kubernetes"].append(
+            f"apiVersion+kind x{len(k8s_docs)}: " + ",".join(str(d.get("kind")) for d in k8s_docs))
     if isinstance(doc, dict):
         keys = set(doc.keys())
         if "AWSTemplateFormatVersion" in keys or (
@@ -31,8 +37,6 @@ def detect(text):
                 any(isinstance(v, dict) and str(v.get("Type", "")).startswith("AWS::")
                     for v in doc["Resources"].values())):
             signals["cloudformation"].append("AWSTemplateFormatVersion/AWS:: resources")
-        if "apiVersion" in keys and "kind" in keys:
-            signals["kubernetes"].append(f"apiVersion+kind={doc.get('kind')}")
         if isinstance(doc.get("services"), dict) and doc["services"]:
             signals["docker-compose"].append("services map")
         on = doc.get("on", doc.get(True))
@@ -41,8 +45,11 @@ def detect(text):
         scanner_keys = {"trivy", "snyk", "semgrep", "gitleaks", "checkov",
                         "tfsec", "bandit", "dependabot", "codeql"}
         found = scanner_keys & {str(k).lower() for k in keys}
-        if found or ".pre-commit-config" in text or "gitleaks" in text.lower():
-            signals["devsecops"].append(f"scanner config {sorted(found) or ['gitleaks/pre-commit']}")
+        precommit = isinstance(doc.get("repos"), list) and any(
+            isinstance(r, dict) and "hooks" in r for r in doc["repos"])
+        if found or precommit:
+            signals["devsecops"].append(
+                f"structural scanner config {sorted(found) or ['pre-commit repos/hooks']}")
     if stripped.startswith("{"):
         try:
             jdoc = json.loads(stripped)
