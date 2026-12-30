@@ -6,6 +6,7 @@ import yaml
 
 from detect import detect
 from parser import parse_workflow
+from ai_explain import humanize
 from render import render_both as render_actions
 
 SECRET_RE = re.compile(r"(?i)(password|secret|token|api[_-]?key)\s*[:=]\s*\S+")
@@ -96,7 +97,8 @@ def explain(text):
     facts = facts_for(text)
     if facts["artifact_type"] == "github-actions" and facts.get("actions"):
         views = render_actions(facts["actions"])
-        return {**facts, **views, "ai_engine": "tim-pending"}
+        human, engine = humanize(facts, views["conversational"])
+        return {**facts, **views, "conversational": human, "ai_engine": engine}
     title = facts["name"] or facts["artifact_type"]
     eng = [f"# {title} — Engineering Explanation", "",
            f"Detected type: {facts['artifact_type']} "
@@ -110,5 +112,6 @@ def explain(text):
             + (f"It contains: {'; '.join(facts['items'][:6])}. " if facts["items"]
                else "No contents could be extracted deterministically. ")
             + (f"Heads up: {'; '.join(facts['warnings'])}." if facts["warnings"] else ""))
+    human, engine = humanize(facts, conv + "\n")
     return {**facts, "engineering": "\n".join(eng) + "\n",
-            "conversational": conv + "\n", "ai_engine": "tim-pending"}
+            "conversational": human, "ai_engine": engine}

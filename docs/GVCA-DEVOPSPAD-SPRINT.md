@@ -47,3 +47,8 @@ Operator paste -> auto-detect -> deterministic parser facts
 Validator fail / Tim unavailable -> deterministic fallback stays.
 Ollama installed test only, NOT the AI service, not in request path.
 ```
+
+## Version 1.2.1 Ollama test (Tee direction Dec 30 5:10 PM)
+- Tee will test Ollama pulled back in with better parser facts prompt.
+- qwen2.5:0.5b local, no spend, guardrails/validator/fallback.
+- Pending Tim records c772c442989c + 2195ea74dfae untouched, not explained.

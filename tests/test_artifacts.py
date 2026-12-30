@@ -90,10 +90,10 @@ def test_terraform_single_quotes_extracted():
 
 def test_ai_fallback_deterministic(monkeypatch=None):
     import os
-    os.environ["DEVOPSPAD_AI"] = "0"
+    os.environ["DEVOPSPAD_AI"] = "off"
     try:
         r = explain((FIX / "k8s.yml").read_text(encoding="utf-8"))
-        assert r["ai_engine"] == "tim-pending"
+        assert r["ai_engine"] == "deterministic"
         assert "kubernetes" in r["conversational"]
     finally:
         os.environ.pop("DEVOPSPAD_AI", None)

@@ -48,6 +48,8 @@ Every ACI sent and ACR/response saved here, numbered, for GPT auditor interactio
 | 021 | ACR | Version 1.2 Result | 2026-12-30 | superseded Ollama, see 022 |
 | 022 | ACI | Tim/Muse AI Service | 2026-12-30 | — |
 | 022 | ACR | Tim Watcher Result | 2026-12-30 | PASS 28/28 |
+| 023 | ACI | Version 1.2.1 Ollama Test | 2026-12-30 | — |
+| 023 | ACR | Ollama Test Result | 2026-12-30 | PASS 28/28 |
 
-Interaction count: 22 ACI, 22 ACR.
+Interaction count: 23 ACI, 23 ACR.
 Next: Tee tests Version 1.2, TimBA review, AI layer later rendering (Engineering/Conversational), awaiting Tee go.

@@ -1,7 +1,7 @@
-"""Version 1.2 Ollama human explanation, deterministic guardrails.
+"""Ollama human explanation from parser facts (Tee test, no spend).
 
-AI only rewrites deterministic facts into human conversation.
-Fallback: deterministic conversational text, always.
+Guardrails: facts-only prompt, temp 0.1, validator, deterministic fallback.
+Pending Tim records are never touched by this path.
 """
 import json
 import os
@@ -13,30 +13,31 @@ TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "45"))
 
 
 def humanize(facts, deterministic):
-    if os.environ.get("DEVOPSPAD_AI", "1") == "0" or not facts.get("ok"):
+    if os.environ.get("DEVOPSPAD_AI", "ollama") != "ollama" or not facts.get("ok"):
         return deterministic, "deterministic"
     items = facts.get("items") or []
     prompt = (
-        "You explain DevOps artifacts to a human operator, warm and plain, "
-        "2-4 short sentences. Use ONLY these verified facts, invent nothing, "
-        "no secret values, no instructions to run anything.\n"
-        f"Type: {facts.get('artifact_type')}\n"
+        "Explain this DevOps artifact to its operator like a helpful teammate, "
+        "warm plain words, 3-5 short sentences. Rules: use ONLY the verified "
+        "facts below; do not invent resources, ports, regions or behavior; "
+        "if a fact is not listed, do not claim it; no secret values; "
+        "end with one plain sentence on what to watch.\n"
+        f"Artifact type: {facts.get('artifact_type')}\n"
         f"Name: {facts.get('name')}\n"
-        f"Contents: {'; '.join(items[:10]) or 'none extracted'}\n"
+        "Verified contents:\n" + "\n".join(f"- {i}" for i in items[:12]) + "\n"
         f"Warnings: {'; '.join(facts.get('warnings') or []) or 'none'}\n"
-        "Explain what this is and what it does.")
+        "Explanation:")
     try:
         req = urllib.request.Request(
             OLLAMA_URL + "/api/generate",
             data=json.dumps({"model": OLLAMA_MODEL, "prompt": prompt,
                              "stream": False,
-                             "options": {"temperature": 0.2, "num_predict": 180}}).encode(),
+                             "options": {"temperature": 0.1, "num_predict": 220}}).encode(),
             headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             text = json.load(resp).get("response", "").strip()
     except Exception:
         return deterministic, "deterministic-fallback"
-    # Guardrails: sane length, no leaked secret-looking assignments.
-    if not (40 <= len(text) <= 1200) or "secrets." in text:
+    if not (40 <= len(text) <= 1400) or "secrets." in text or "BEGIN" in text:
         return deterministic, "deterministic-fallback"
     return text + "\n", f"ollama:{OLLAMA_MODEL}"
