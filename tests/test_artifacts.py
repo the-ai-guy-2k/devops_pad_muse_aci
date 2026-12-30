@@ -93,7 +93,7 @@ def test_ai_fallback_deterministic(monkeypatch=None):
     os.environ["DEVOPSPAD_AI"] = "0"
     try:
         r = explain((FIX / "k8s.yml").read_text(encoding="utf-8"))
-        assert r["ai_engine"] == "deterministic"
+        assert r["ai_engine"] == "tim-pending"
         assert "kubernetes" in r["conversational"]
     finally:
         os.environ.pop("DEVOPSPAD_AI", None)

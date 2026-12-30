@@ -84,9 +84,9 @@ def test_watcher_loop_correlation():
         assert len(claimed) == 1 and claimed[0]["id"] == rec["id"]
         assert claimed[0]["status"] == "claimed" and claimed[0]["attempts"] == 1
         code, done = _post(base + f"/api/explain/{rec['id']}",
-                           {"engineering": "ENG", "conversational": "CONV"})
+                           {"engineering": "ENG", "conversational": "Bro this deploy workflow builds then releases to production, plain and simple."})
         assert code == 200 and done["status"] == "done"
-        assert done["engineering"] == "ENG" and done["conversational"] == "CONV"
+        assert done["engineering"] == "ENG" and "deploy workflow" in done["conversational"]
         with urllib.request.urlopen(base + "/api/pending") as resp:
             assert json.load(resp) == []
     finally:
@@ -108,3 +108,16 @@ def test_retry_three_then_failed_and_invalid_not_queued():
         assert failed["status"] == "failed" and failed["attempts"] == 4
     finally:
         srv.shutdown()
+
+
+def test_queue_generic_tim_validator():
+    import service
+    rec = service.queue("apiVersion: v1\nkind: ConfigMap\nmetadata: {name: cfg}\n")
+    assert rec["status"] == "pending" and rec["artifact_type"] == "kubernetes"
+    assert rec["conversational"]  # deterministic fallback immediate
+    bad = service.explain(rec["id"], None, "short")
+    assert bad["status"] == "pending" and bad["validation_error"]
+    good = service.explain(rec["id"], None,
+        "Bro this is a Kubernetes ConfigMap named cfg, plain configuration "
+        "the cluster hands to your apps, nothing running by itself here.")
+    assert good["status"] == "done" and good["ai_engine"] == "tim-Muse"

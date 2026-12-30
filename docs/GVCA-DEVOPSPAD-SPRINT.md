@@ -32,9 +32,18 @@ Kobe/TimBA review from repo audit.
 - DevSecOps structural scanner evidence only; comment/substring mentions no longer signal.
 - Preserve functionality/auth posture; regression tests added; AI layer still later.
 
-## Version 1.2 AI human explanation (Tee-authorized, no spend)
-- Ollama local on Drippy, small model qwen2.5:0.5b, CPU-only.
+## Version 1.2 AI human explanation (CORRECTED: AI service is Tim/Muse, not Ollama)
 - Deterministic facts first; AI only humanizes conversational view.
 - Guardrails: facts-only prompt, temperature 0.2, length/secret checks,
   timeout, deterministic fallback always. Engineering view unchanged.
 - Terraform single-quote HCL extraction fixed (none-extracted bug).
+
+### Tim watcher queue diagram (simple)
+```
+Operator paste -> auto-detect -> deterministic parser facts
+  -> Engineering view + deterministic conversational fallback (instant)
+  -> queue pending -> watcher claims -> Tim/Muse reads facts
+  -> Tim human explanation -> validator -> record done -> UI polls/shows
+Validator fail / Tim unavailable -> deterministic fallback stays.
+Ollama installed test only, NOT the AI service, not in request path.
+```

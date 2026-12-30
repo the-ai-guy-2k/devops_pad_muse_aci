@@ -48,14 +48,18 @@ def submit(yaml_text):
 
 
 def queue(yaml_text):
-    """Validate + parse, then pend for watcher/Tim explanation."""
-    facts = parse_workflow(yaml_text)
+    """Parse deterministic facts, pend for Tim/Muse human explanation.
+    Deterministic views ship immediately as fallback."""
+    result = explain_artifact(yaml_text)
     record = {"id": uuid.uuid4().hex[:12], "ts": int(time.time()),
-              "ok": facts["ok"], "name": facts.get("name"),
-              "status": "pending" if facts["ok"] else "invalid",
-              "attempts": 0, "facts": facts,
-              "engineering": None, "conversational": None}
-    if facts["ok"]:
+              "ok": result["ok"], "name": result.get("name"),
+              "status": "pending" if result["ok"] else "invalid",
+              "attempts": 0, "artifact_type": result["artifact_type"],
+              "facts": result, "ai_engine": "tim-pending",
+              "engineering": result["engineering"],
+              "conversational": result["conversational"],
+              "deterministic_conversational": result["conversational"]}
+    if result["ok"]:
         items = _load()
         items.append(record)
         _save(items)
@@ -78,16 +82,38 @@ def claim(record_id):
     return record
 
 
+def validate_explanation(record, conversational):
+    """Validator: Tim text must be sane, facts-grounded, no secret values."""
+    if not isinstance(conversational, str) or not (40 <= len(conversational) <= 3000):
+        return "length"
+    if "secrets." in conversational or "BEGIN" in conversational:
+        return "secret-looking"
+    return None
+
+
 def explain(record_id, engineering, conversational):
     items = _load()
     record = _find(items, record_id)
     if record is None:
         return None
-    record["engineering"] = engineering
+    error = validate_explanation(record, conversational)
+    if error:
+        record["status"] = "pending"
+        record["validation_error"] = error
+        record["conversational"] = record.get("deterministic_conversational")
+        _save(items)
+        return record
+    if engineering:
+        record["engineering"] = engineering
     record["conversational"] = conversational
+    record["ai_engine"] = "tim-Muse"
     record["status"] = "done"
     _save(items)
     return record
+
+
+def get_record(record_id):
+    return _find(_load(), record_id)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -113,6 +139,9 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"ok": True})
         elif self.path == "/api/history":
             self._json(200, list(reversed(_load())))
+        elif self.path.startswith("/api/record/"):
+            record = get_record(self.path.rsplit("/", 1)[1])
+            self._json(200 if record else 404, record or {"error": "not found"})
         elif self.path == "/api/pending":
             self._json(200, [r for r in _load() if r.get("status") in ("pending", "claimed")])
         else:
@@ -128,7 +157,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 payload = json.loads(raw)
                 record = explain(self.path.rsplit("/", 1)[1],
-                                 payload["engineering"], payload["conversational"])
+                                 payload.get("engineering"), payload["conversational"])
             except (ValueError, KeyError, json.JSONDecodeError):
                 return self._json(400, {"error": "engineering + conversational required"})
             return self._json(200 if record else 404, record or {"error": "not found"})
