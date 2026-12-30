@@ -16,9 +16,9 @@ def detect(text):
     stripped = text.strip()
     if re.search(r"(?im)^from\s+\S+", text):
         signals["dockerfile"].append("FROM instruction")
-    if re.search(r"(?m)^\s*resource\s+\"[^\"]+\"\s+\"[^\"]+\"\s*\{", text):
+    if re.search(r"(?m)^\s*resource\s+[\"\x27][^\"\x27]+[\"\x27]\s+[\"\x27][^\"\x27]+[\"\x27]\s*\{", text):
         signals["terraform"].append("resource block")
-    if re.search(r"(?m)^\s*(provider|terraform|variable|output|module)\s+\"?[^\"]*\"?\s*\{", text):
+    if re.search(r"(?m)^\s*(provider|terraform|variable|output|module)\b[^\{]*\{", text):
         signals["terraform"].append("terraform/provider/variable block")
     docs = []
     try:

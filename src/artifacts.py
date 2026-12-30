@@ -6,6 +6,7 @@ import yaml
 
 from detect import detect
 from parser import parse_workflow
+from ai_explain import humanize
 from render import render_both as render_actions
 
 SECRET_RE = re.compile(r"(?i)(password|secret|token|api[_-]?key)\s*[:=]\s*\S+")
@@ -70,10 +71,11 @@ def facts_for(text):
         if not any(i.upper().startswith("USER") for i in facts["items"]):
             facts["warnings"].append("no USER instruction (runs as root by default)")
     elif kind == "terraform":
+        q = "[\"\x27]"
         facts["items"] = [f'resource {a} "{b}"' for a, b in
-                          re.findall(r'resource\s+"([^"]+)"\s+"([^"]+)"', text)]
-        facts["items"] += [f'provider {a}' for a in re.findall(r'provider\s+"([^"]+)"', text)]
-        facts["items"] += [f'variable {a}' for a in re.findall(r'variable\s+"([^"]+)"', text)]
+                          re.findall(r"resource\s+" + q + r"([^\"\x27]+)" + q + r"\s+" + q + r"([^\"\x27]+)" + q, text)]
+        facts["items"] += [f"provider {a}" for a in re.findall(r"provider\s+" + q + r"([^\"\x27]+)" + q, text)]
+        facts["items"] += [f"variable {a}" for a in re.findall(r"variable\s+" + q + r"([^\"\x27]+)" + q, text)]
     elif kind == "cloudformation":
         if text.strip().startswith("{"):
             try:
@@ -95,7 +97,8 @@ def explain(text):
     facts = facts_for(text)
     if facts["artifact_type"] == "github-actions" and facts.get("actions"):
         views = render_actions(facts["actions"])
-        return {**facts, **views}
+        human, engine = humanize(facts, views["conversational"])
+        return {**facts, **views, "conversational": human, "ai_engine": engine}
     title = facts["name"] or facts["artifact_type"]
     eng = [f"# {title} — Engineering Explanation", "",
            f"Detected type: {facts['artifact_type']} "
@@ -109,4 +112,6 @@ def explain(text):
             + (f"It contains: {'; '.join(facts['items'][:6])}. " if facts["items"]
                else "No contents could be extracted deterministically. ")
             + (f"Heads up: {'; '.join(facts['warnings'])}." if facts["warnings"] else ""))
-    return {**facts, "engineering": "\n".join(eng) + "\n", "conversational": conv + "\n"}
+    human, engine = humanize(facts, conv + "\n")
+    return {**facts, "engineering": "\n".join(eng) + "\n",
+            "conversational": human, "ai_engine": engine}

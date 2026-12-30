@@ -31,3 +31,10 @@ Kobe/TimBA review from repo audit.
 - Dockerfile instructions case-insensitive (lowercase from/workdir/user).
 - DevSecOps structural scanner evidence only; comment/substring mentions no longer signal.
 - Preserve functionality/auth posture; regression tests added; AI layer still later.
+
+## Version 1.2 AI human explanation (Tee-authorized, no spend)
+- Ollama local on Drippy, small model qwen2.5:0.5b, CPU-only.
+- Deterministic facts first; AI only humanizes conversational view.
+- Guardrails: facts-only prompt, temperature 0.2, length/secret checks,
+  timeout, deterministic fallback always. Engineering view unchanged.
+- Terraform single-quote HCL extraction fixed (none-extracted bug).

@@ -44,6 +44,8 @@ Every ACI sent and ACR/response saved here, numbered, for GPT auditor interactio
 | 019 | ACR | Version 1.1 Label Result | 2026-12-30 | PASS |
 | 020 | ACI | Version 1.1.1 Bugfix | 2026-12-30 | — |
 | 020 | ACR | Version 1.1.1 Result | 2026-12-30 | PASS 25/25 |
+| 021 | ACI | Version 1.2 Ollama | 2026-12-30 | — |
+| 021 | ACR | Version 1.2 Result | 2026-12-30 | live verify report |
 
-Interaction count: 20 ACI, 20 ACR.
-Next: Tee tests Version 1.1.1, TimBA review, AI layer later rendering (Engineering/Conversational), awaiting Tee go.
+Interaction count: 21 ACI, 21 ACR.
+Next: Tee tests Version 1.2, TimBA review, AI layer later rendering (Engineering/Conversational), awaiting Tee go.

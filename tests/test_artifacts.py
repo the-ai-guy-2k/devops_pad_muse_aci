@@ -79,3 +79,21 @@ def test_devsecops_comment_not_structural():
     assert detect(text)["type"] == "unknown"
     structural = "gitleaks:\n  fail: true\n"
     assert detect(structural)["type"] == "devsecops"
+
+
+def test_terraform_single_quotes_extracted():
+    text = "provider 'aws' {}\nresource 'aws_vpc' 'main' {}\n"
+    r = explain(text)
+    assert r["artifact_type"] == "terraform"
+    assert any("aws_vpc" in i for i in r["items"])
+
+
+def test_ai_fallback_deterministic(monkeypatch=None):
+    import os
+    os.environ["DEVOPSPAD_AI"] = "0"
+    try:
+        r = explain((FIX / "k8s.yml").read_text(encoding="utf-8"))
+        assert r["ai_engine"] == "deterministic"
+        assert "kubernetes" in r["conversational"]
+    finally:
+        os.environ.pop("DEVOPSPAD_AI", None)
