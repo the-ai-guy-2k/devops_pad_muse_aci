@@ -24,6 +24,8 @@ Every ACI sent and ACR/response saved here, numbered, for GPT auditor interactio
 | 009 | ACR | Push Result | 2026-12-30 | PASS, CI workflow gap |
 | 010 | ACI | Deploy Prep (Drippy) | 2026-12-30 | — |
 | 010 | ACR | Deploy Prep Result | 2026-12-30 | PARTIAL, exposure decision |
+| 011 | ACI | CI/CD Deployment Rule | 2026-12-30 | — |
+| 011 | ACR | CI/CD Rule Recorded | 2026-12-30 | PASS record, deploy HELD |
 
-Interaction count: 10 ACI, 10 ACR.
-Next: Tee PIN vs public, then deploy execute rendering (Engineering/Conversational), awaiting Tee go.
+Interaction count: 11 ACI, 11 ACR.
+Next: Tee workflow add/permission + secrets + PIN/public rendering (Engineering/Conversational), awaiting Tee go.
