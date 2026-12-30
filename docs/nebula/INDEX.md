@@ -30,6 +30,8 @@ Every ACI sent and ACR/response saved here, numbered, for GPT auditor interactio
 | 012 | ACR | Public Exposure Recorded | 2026-12-30 | PASS record, CI/CD gate remains |
 | 013 | ACI | Host Prep + Pipeline Deploy | 2026-12-30 | — |
 | 013 | ACR | Host Prep Result | 2026-12-30 | PARTIAL, secrets/Actions gate |
+| 014 | ACI | Direct Deploy Workaround | 2026-12-30 | — |
+| 014 | ACR | Direct Deploy Result | 2026-12-30 | PASS live public |
 
-Interaction count: 13 ACI, 13 ACR.
-Next: secrets in GitHub, Actions pass, CD deploy verify rendering (Engineering/Conversational), awaiting Tee go.
+Interaction count: 14 ACI, 14 ACR.
+Next: Tee tests PA, feedback, CI/CD pipeline return later rendering (Engineering/Conversational), awaiting Tee go.
