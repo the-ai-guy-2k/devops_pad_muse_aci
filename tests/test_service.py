@@ -68,7 +68,7 @@ def test_ui_page_served_with_toggle():
             html = resp.read().decode()
         assert "DevOpsPad" in html
         assert "Engineering" in html and "Conversational" in html
-        assert "Explain workflow" in html
+        assert "Explain artifact" in html
     finally:
         srv.shutdown()
 

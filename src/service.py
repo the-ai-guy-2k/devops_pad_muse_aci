@@ -11,8 +11,8 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from artifacts import explain as explain_artifact
 from parser import parse_workflow
-from render import render_both
 
 DATA = os.environ.get("DEVOPSPAD_DATA", os.path.join(os.path.dirname(__file__), "..", "data", "history.json"))
 
@@ -35,11 +35,12 @@ MAX_ATTEMPTS = 3
 
 
 def submit(yaml_text):
-    facts = parse_workflow(yaml_text)
-    views = render_both(facts)
+    result = explain_artifact(yaml_text)
     record = {"id": uuid.uuid4().hex[:12], "ts": int(time.time()),
-              "ok": facts["ok"], "name": facts.get("name"), "status": "done",
-              "attempts": 0, "facts": facts, **views}
+              "ok": result["ok"], "name": result.get("name"), "status": "done",
+              "attempts": 0, "artifact_type": result["artifact_type"],
+              "facts": result, "engineering": result["engineering"],
+              "conversational": result["conversational"]}
     items = _load()
     items.append(record)
     _save(items)
