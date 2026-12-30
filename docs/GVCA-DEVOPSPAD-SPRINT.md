@@ -52,3 +52,6 @@ Ollama installed test only, NOT the AI service, not in request path.
 - Tee will test Ollama pulled back in with better parser facts prompt.
 - qwen2.5:0.5b local, no spend, guardrails/validator/fallback.
 - Pending Tim records c772c442989c + 2195ea74dfae untouched, not explained.
+
+## LOCKED Version 1.2 local AI (Tee Dec 30)
+Ollama good build locked. Full engineer docs: docs/ENGINEERING.md
