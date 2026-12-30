@@ -46,12 +46,14 @@ async function history(){ const items=await (await fetch(API+'/history')).json()
   d.querySelector('small').textContent=new Date(it.ts*1000).toLocaleString()+(it.ok?'':' — invalid');
   d.onclick=()=>{current=it;show()}; el.appendChild(d); }); }
 document.getElementById('go').onclick=async()=>{
- out.textContent='Working...';
+ out.textContent='Working... Ollama explaining, give it a few seconds.';
+ try{
  const resp=await fetch(API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({yaml:document.getElementById('yaml').value})});
- current=await resp.json(); show(); history();
+ current=await resp.json();
+ if(!resp.ok){ out.textContent='Could not explain that one: '+(current.error||current.artifact_type||resp.status); return; }
+ show(); history();
+ }catch(e){ out.textContent='Network error, try again: '+e; }
 };
-  const rec=await (await fetch(API+'/record/'+id)).json();
-  if(rec.status==='done'){ current=rec; show(); history(); return; } } }
 history();
 </script></body></html>
