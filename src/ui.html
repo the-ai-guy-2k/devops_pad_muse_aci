@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOpsPad — GitHub Actions Artifact Intelligence</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#17242f;--muted:#5b6b78;--accent:#2563eb;--line:#d7e0e8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:16px;cursor:pointer;margin-top:12px}
+.toggle{display:flex;gap:8px;margin:14px 0}
+.toggle button{background:#e6edf5;color:var(--ink);margin:0;flex:1}
+.toggle button.active{background:var(--accent);color:#fff}
+pre{white-space:pre-wrap;word-break:break-word;background:#f7fafc;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;line-height:1.55}
+.hist div{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hist small{color:var(--muted)}
+</style></head><body><div class="wrap">
+<h1>DevOpsPad</h1>
+<p class="sub">GitHub Actions Artifact Intelligence — paste a workflow, get its execution explanation.</p>
+<div class="card">
+<textarea id="yaml" placeholder="Paste GitHub Actions workflow YAML here..."></textarea>
+<button id="go">Explain workflow</button>
+<div class="toggle">
+<button id="btnEng" class="active">Engineering</button>
+<button id="btnConv">Conversational</button>
+</div>
+<pre id="out">Your explanation will appear here.</pre>
+</div>
+<div class="card"><h2>History</h2><div class="hist" id="hist"></div></div>
+</div><script>
+let current=null,mode='engineering';
+const out=document.getElementById('out');
+function show(){ if(!current)return; out.textContent=current[mode];
+ document.getElementById('btnEng').classList.toggle('active',mode==='engineering');
+ document.getElementById('btnConv').classList.toggle('active',mode==='conversational'); }
+document.getElementById('btnEng').onclick=()=>{mode='engineering';show()};
+document.getElementById('btnConv').onclick=()=>{mode='conversational';show()};
+async function history(){ const items=await (await fetch('/api/history')).json();
+ const el=document.getElementById('hist'); el.innerHTML='';
+ items.forEach(it=>{ const d=document.createElement('div');
+  d.innerHTML='<strong></strong> <small></small>';
+  d.querySelector('strong').textContent=it.name||'Unnamed workflow';
+  d.querySelector('small').textContent=new Date(it.ts*1000).toLocaleString()+(it.ok?'':' — invalid');
+  d.onclick=()=>{current=it;show()}; el.appendChild(d); }); }
+document.getElementById('go').onclick=async()=>{
+ out.textContent='Working...';
+ const resp=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({yaml:document.getElementById('yaml').value})});
+ current=await resp.json(); show(); history(); };
+history();
+</script></body></html>

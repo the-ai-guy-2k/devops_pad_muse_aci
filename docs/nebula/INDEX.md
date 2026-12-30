@@ -1,0 +1,25 @@
+# Nebula Audit Index — DevOpsPad
+
+Every ACI sent and ACR/response saved here, numbered, for GPT auditor interaction count.
+
+| # | Type | Title | Date | Verdict |
+|---|------|-------|------|---------|
+| 001 | ACI | Current Truth Inspection | 2026-12-30 | — |
+| 001 | ACR | Current Truth Inspection Result | 2026-12-30 | PASS (inspection) |
+| 002 | ACI | Parser Core + Fixture Tests | 2026-12-30 | — |
+| 002 | ACR | Parser Core Result | 2026-12-30 | PASS (7/7 tests) |
+| 003 | ACI | Create DevOpsPad Repo | 2026-12-30 | — |
+| 003 | ACR | Create Repo Result | 2026-12-30 | BLOCKED (403 integration) |
+| 004 | ACI | Explanation Rendering | 2026-12-30 | — |
+| 004 | ACR | Explanation Rendering Result | 2026-12-30 | PASS (12/12 tests) |
+| 005 | ACI | Local Service API + History | 2026-12-30 | — |
+| 005 | ACR | Local Service Result | 2026-12-30 | PASS (14/14 tests) |
+| 006 | ACI | Local UI | 2026-12-30 | — |
+| 006 | ACR | Local UI Result | 2026-12-30 | PASS (15/15 tests) |
+| 007 | ACI | Watcher Loop | 2026-12-30 | — |
+| 007 | ACR | Watcher Loop Result | 2026-12-30 | PASS (17/17 tests) |
+| 008 | ACI | Verify Tee Repo | 2026-12-30 | — |
+| 008 | ACR | Verify Repo Result | 2026-12-30 | PASS verify, PUBLIC flag |
+
+Interaction count: 8 ACI, 8 ACR.
+Next: Tee push word + visibility call rendering (Engineering/Conversational), awaiting Tee go.

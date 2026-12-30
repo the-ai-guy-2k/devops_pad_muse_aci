@@ -1,0 +1,32 @@
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        required: true
+  schedule:
+    - cron: "0 6 * * 1"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: npm run build
+        env:
+          TOKEN: ${{ secrets.BUILD_TOKEN }}
+          REGION: ${{ vars.REGION }}
+      - name: Upload
+        uses: actions/upload-artifact@v4
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - name: Ship
+        run: ./ship.sh
+        continue-on-error: true

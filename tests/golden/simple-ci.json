@@ -1,0 +1,58 @@
+{
+  "artifact_uploads": [],
+  "concurrency": null,
+  "env_keys": [],
+  "jobs": [
+    {
+      "continue_on_error": false,
+      "environment": null,
+      "id": "test",
+      "matrix_keys": [],
+      "name": null,
+      "needs": [],
+      "permissions": null,
+      "runs_on": "ubuntu-latest",
+      "steps": [
+        {
+          "continue_on_error": false,
+          "name": null,
+          "run_first_line": null,
+          "timeout_minutes": null,
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "continue_on_error": false,
+          "name": "Run tests",
+          "run_first_line": "npm test",
+          "timeout_minutes": null,
+          "uses": null
+        }
+      ],
+      "timeout_minutes": null,
+      "uses": null
+    }
+  ],
+  "name": "CI",
+  "ok": true,
+  "permissions": {
+    "contents": "read"
+  },
+  "secret_names": [],
+  "triggers": {
+    "detail": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "events": [
+      "pull_request",
+      "push"
+    ],
+    "missing": false
+  },
+  "variable_names": [],
+  "warnings": []
+}

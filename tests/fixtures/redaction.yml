@@ -1,0 +1,9 @@
+name: Redact
+on: push
+env:
+  HARDCODED: FAKE-SECRET-VALUE-12345
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ secrets.MY_TOKEN }}"
