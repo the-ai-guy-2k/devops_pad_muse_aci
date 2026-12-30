@@ -1,0 +1,36 @@
+name: CI/CD
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml pytest
+      - run: python -m pytest tests/ -q
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Drippy via SSH
+        env:
+          SSH_KEY: ${{ secrets.DRIPPY_SSH_KEY }}
+          HOST: ${{ secrets.DRIPPY_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          rsync -az --delete --exclude data --exclude __pycache__ ./ "root@$HOST:/opt/devopspad/"
+          ssh "root@$HOST" 'cd /opt/devopspad && python3 -m venv .venv && .venv/bin/pip install -q pyyaml && systemctl restart devopspad && sleep 2 && curl -sf http://127.0.0.1:8791/api/health'
