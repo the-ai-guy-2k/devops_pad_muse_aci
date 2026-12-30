@@ -20,6 +20,8 @@ Every ACI sent and ACR/response saved here, numbered, for GPT auditor interactio
 | 007 | ACR | Watcher Loop Result | 2026-12-30 | PASS (17/17 tests) |
 | 008 | ACI | Verify Tee Repo | 2026-12-30 | — |
 | 008 | ACR | Verify Repo Result | 2026-12-30 | PASS verify, PUBLIC flag |
+| 009 | ACI | Push Code + Audit (Public) | 2026-12-30 | — |
+| 009 | ACR | Push Result | 2026-12-30 | PASS, CI workflow gap |
 
-Interaction count: 8 ACI, 8 ACR.
-Next: Tee push word + visibility call rendering (Engineering/Conversational), awaiting Tee go.
+Interaction count: 9 ACI, 9 ACR.
+Next: CI workflow add (Tee/scope), deploy prep Tee call rendering (Engineering/Conversational), awaiting Tee go.
